@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+
+       <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/qgis2web.css">
+  <link rel="stylesheet" href="css/MarkerCluster.css">
+  <link rel="stylesheet" href="css/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="css/fontawesome-all.min.css">
+  <link rel="stylesheet" href="css/leaflet.photon.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+    </head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>♻️ Bank Sampah</h1>
+      <div class="sidebar-subtitle">Dashboard Monitoring</div>
+          <!-- NEAREST BANKS SECTION - TAMBAHAN BARU -->
+    <div class="nearest-banks-section">
+      <div class="nearest-banks-header">
+        <h3>📍 Bank Sampah Terdekat</h3>
+        <button id="refreshNearest" class="refresh-btn" title="Refresh lokasi">
+          🔄
+        </button>
+      </div>
+      <div class="location-status" id="locationStatus">
+        Klik refresh untuk mendapatkan lokasi
+      </div>
+      <div id="nearestBanksList" class="nearest-banks-list" style="display: none;"></div>
+    </div>
+    </div>
+    
+     <div class="sidebar-card-stats">
+    <div class="stat-card">
+        <div class="stat-icon">♻️</div>
+        <div class="stat-info">
+            <div class="stat-number" id="totalMarkers">0</div>
+            <div class="stat-label">Total Bank Sampah</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+            <div class="stat-number" id="visibleMarkers">58</div>
+            <div class="stat-label">Rata-rata Bank Sampah</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">🏛️</div>
+        <div class="stat-info">
+            <div class="stat-number" id="kabupatenCount">26</div>
+            <div class="stat-label">Kabupaten/Kota</div>
+        </div>
+    </div>
+</div>
+
+
+    <div class="sidebar-chart">
+      <h3>Jumlah Bank Sampah (Top 5)</h3>
+      <canvas id="sidebarChart"></canvas>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">Dashboard WebGIS Bank Sampah</div>
+      <div class="topbar-actions">
+        <button id="searchPopupBtn" class="search-btn">
+          🔍 Cari Bank Sampah
+        </button>
+        <div id="datetime"></div>
+      </div>
+    </div>
+
+    <!-- SEARCH MODAL - TAMBAHAN BARU -->
+    <div id="searchModal" class="search-modal">
+      <div class="search-modal-content">
+        <div class="search-modal-header">
+          <h3>🔍 Pencarian Bank Sampah</h3>
+          <button class="close-modal">&times;</button>
+        </div>
+        
+        <div class="search-modal-body">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari nama bank sampah...">
+            <button id="searchBtn">Cari</button>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-row">
+              <div class="filter-group">
+                <label>📍 Kecamatan</label>
+                <select id="kecamatanFilter">
+                  <option value="">Semua Kecamatan</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label>🏙️ Kabupaten</label>
+                <select id="kabupatenFilter">
+                  <option value="">Semua Kabupaten</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label>📏 Radius Pencarian: <span id="radiusValue">10 km</span></label>
+              <input type="range" id="radiusSlider" min="1" max="50" value="10">
+              <button id="useMyLocation" class="location-btn">📍 Gunakan Lokasi Saya</button>
+            </div>
+          </div>
+
+          <div class="search-results">
+            <h4>Hasil Pencarian (<span id="resultCount">0</span>)</h4>
+            <div id="resultsList" class="results-list"></div>
+          </div>
+        </div>
+
+        <div class="search-modal-footer">
+          <button id="applyFilter" class="btn-primary">Terapkan Filter</button>
+          <button id="resetFilter" class="btn-secondary">Reset</button>
+        </div>
+      </div>
+    </div>
+
+<!-- LEGENDA KOMPREHENSIF - Diperbarui dengan simbol recycle -->
+<div class="legend-container">
+  <div class="legend-header">
+    <div class="legend-title">
+      <span class="legend-icon">🗺️</span>
+      <h4>Legenda Peta</h4>
+    </div>
+    <button class="legend-toggle" id="legendToggle">−</button>
+  </div>
+  <div class="legend-content" id="legendContent">
+    
+    <!-- BANK SAMPAH SECTION - DIPERBARUI DENGAN SIMBOL RECYCLE -->
+    <div class="legend-category">
+      <div class="category-header">
+        <span class="category-icon">🏢</span>
+        <div class="category-title">Bank Sampah</div>
+      </div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="symbol-icon" style="color: #10b981; font-size: 18px;">♻️</div>
+          <div class="item-label">Lokasi Bank Sampah</div>
+        </div>
+        <div class="legend-item">
+          <div class="symbol-cluster" style="background-color: transparent; border: 3px solid #161716; box-shadow: 0 2px 8px rgba(52, 211, 153, 0.3);">
+            <span style="color: #161716; font-size: 12px; font-weight: bold;">5</span>
+          </div>
+          <div class="item-label">Cluster Bank Sampah</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONASI SECTION - DITAMBAHKAN DAFTAR KABUPATEN -->
+    <div class="legend-category">
+      <div class="category-header">
+        <span class="category-icon">📊</span>
+        <div class="category-title">Zonasi & Area</div>
+      </div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="symbol-area" style="background-color: rgba(0, 255, 0, 0.74); border: 1px solid #1e1e1e;"></div>
+          <div class="item-label">Area Pelayanan</div>
+        </div>
+        
+        <div class="legend-item">
+          <div class="symbol-outline" style="border: 2px solid #0c0c0c;"></div>
+          <div class="item-label">Batas Provinsi Jawa Barat</div>
+        </div>
+
+<!-- DAFTAR KABUPATEN DENGAN WARNA YANG SESUAI -->
+<!-- DAFTAR KABUPATEN DENGAN WARNA YANG SESUAI - 26 KABUPATEN/KOTA -->
+<div class="legend-subcategory">
+  <div class="subcategory-title">Kabupaten/Kota:</div>
+  <div class="region-list">
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(255,0,40,0.68)"></div>
+      <div class="region-label">Bandung</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(253,38,34,0.68)"></div>
+      <div class="region-label">Bandung Barat</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(252,76,28,0.68)"></div>
+      <div class="region-label">Banjar</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(250,113,22,0.68)"></div>
+      <div class="region-label">Bekasi</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(248,151,16,0.68)"></div>
+      <div class="region-label">Bogor</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(247,189,10,0.68)"></div>
+      <div class="region-label">Ciamis</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(245,227,4,0.68)"></div>
+      <div class="region-label">Cianjur</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(244,247,1,0.68)"></div>
+      <div class="region-label">Cimahi</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(243,214,6,0.68)"></div>
+      <div class="region-label">Cirebon</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(242,181,11,0.68)"></div>
+      <div class="region-label">Depok</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(240,148,15,0.68)"></div>
+      <div class="region-label">Garut</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(239,115,20,0.68)"></div>
+      <div class="region-label">Indramayu</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(238,82,25,0.68)"></div>
+      <div class="region-label">Karawang</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(237,49,30,0.68)"></div>
+      <div class="region-label">Kota Bandung</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(225,47,48,0.68)"></div>
+      <div class="region-label">Kota Bekasi</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(201,77,81,0.68)"></div>
+      <div class="region-label">Kota Bogor</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(178,107,113,0.68)"></div>
+      <div class="region-label">Kota Cirebon</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(154,137,145,0.68)"></div>
+      <div class="region-label">Kota Sukabumi</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(130,167,178,0.68)"></div>
+      <div class="region-label">Kota Tasikmalaya</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(107,197,210,0.68)"></div>
+      <div class="region-label">Kuningan</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(83,227,242,0.68)"></div>
+      <div class="region-label">Majalengka</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(97,208,245,0.68)"></div>
+      <div class="region-label">Purwakarta</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(123,173,238,0.68)"></div>
+      <div class="region-label">Subang</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(150,139,230,0.68)"></div>
+      <div class="region-label">Sukabumi</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(176,104,223,0.68)"></div>
+      <div class="region-label">Sumedang</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(202,69,216,0.68)"></div>
+      <div class="region-label">Tasikmalaya</div>
+    </div>
+    <div class="region-item">
+      <div class="region-color" style="background-color: rgba(229,35,208,0.68)"></div>
+      <div class="region-label">Waduk Cirata</div>
+    </div>
+  </div>
+</div>
+            <!-- Tambahkan kabupaten lainnya sesuai kebutuhan -->
+          </div>
+        </div>
+   
+  </div>
+</div>  
+
+  
+    <div id="map"></div>
+  </div> <!-- tutup .main -->
+
+        <!-- original scripts (kept in original order) -->
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet.markercluster.js"></script>
+
+        <!-- data files (kept) -->
+        <script src="data/ProvinsiJawaBarat_1.js"></script>
+        <script src="data/buffer_2.js"></script>
+        <script src="data/Titik_bank_sampah_3.js"></script>
+        <script src="data/JaringanJalan_4.js"></script>
+        <script src="js/script.js"></script>
+        <script src="js/qgis2web.js"></script>
+    </body>
+</html>

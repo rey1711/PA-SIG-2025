@@ -1,0 +1,397 @@
+/* Page Content Containers */
+.page-content {
+  display: none;
+  padding: 20px;
+  background: rgba(255,255,255,0.95);
+  margin: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.page-content.active {
+  display: grid;
+}
+
+/* Statistics Page Specific */
+#statistics-page .analytics-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#statistics-page .metric-card {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid var(--green-500);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+#statistics-page .growth-chart {
+  height: 120px;
+  margin: 10px 0;
+}
+
+#statistics-page .analytics-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#statistics-page .chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+#statistics-page .chart-card {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+#statistics-page .chart-card h4 {
+  margin: 0 0 15px 0;
+  color: var(--green-800);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Location Page Specific */
+#location-page .tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#location-page .tool-btn {
+  padding: 12px 15px;
+  background: var(--green-500);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px 0;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+#location-page .tool-btn:hover {
+  background: var(--green-600);
+  transform: translateY(-2px);
+}
+
+#location-page .location-filters {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+#location-page .location-filters h5 {
+  margin: 0 0 10px 0;
+  color: var(--green-800);
+  font-size: 14px;
+}
+
+#location-page .location-filters select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+#location-page .cluster-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#location-page .location-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#location-page .geo-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+#location-page .geo-metric {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#location-page .geo-metric .value {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green-600);
+  margin-bottom: 5px;
+}
+
+#location-page .geo-metric .label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#location-page .coverage-map {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+#location-page .coverage-legend {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+#location-page .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+#location-page .legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+#location-page .legend-color.high {
+  background: #ef4444;
+}
+
+#location-page .legend-color.medium {
+  background: #f59e0b;
+}
+
+#location-page .legend-color.low {
+  background: #10b981;
+}
+
+/* Analysis Page Specific */
+#analysis-page .analysis-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#analysis-page .analysis-mode {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#analysis-page .mode-btn {
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+}
+
+#analysis-page .mode-btn.active {
+  background: var(--green-500);
+  color: white;
+  border-color: var(--green-500);
+}
+
+#analysis-page .analysis-params {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+#analysis-page .param-group {
+  margin-bottom: 15px;
+}
+
+#analysis-page .param-group:last-child {
+  margin-bottom: 0;
+}
+
+#analysis-page .param-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: var(--green-800);
+  font-size: 13px;
+}
+
+#analysis-page .param-group input[type="range"] {
+  width: 100%;
+  margin: 5px 0;
+}
+
+#analysis-page .param-group input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+#analysis-page .analysis-results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#analysis-page .result-card {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#analysis-page .result-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+}
+
+#analysis-page .result-metric {
+  text-align: center;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+#analysis-page .result-metric .label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+#analysis-page .result-metric .value {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--green-600);
+}
+
+#analysis-page .recommendations {
+  background: #f0fdf4;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid var(--green-500);
+}
+
+#analysis-page .recom-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+#analysis-page .recom-list li {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+#analysis-page .analysis-chart {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  height: 200px;
+}
+
+/* Settings Page Specific */
+#settings-page .settings-section {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+#settings-page .settings-section:last-child {
+  margin-bottom: 0;
+}
+
+#settings-page .settings-section h4 {
+  margin: 0 0 15px 0;
+  color: var(--green-800);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#settings-page .setting-group {
+  margin-bottom: 20px;
+}
+
+#settings-page .setting-group:last-child {
+  margin-bottom: 0;
+}
+
+#settings-page .setting-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--green-800);
+  font-size: 14px;
+}
+
+#settings-page .setting-group select,
+#settings-page .setting-group input[type="range"],
+#settings-page .setting-group input[type="number"] {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#settings-page .setting-group input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+#settings-page .data-info {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+#settings-page .data-info p {
+  margin: 5px 0;
+}
+
+/* Mobile Responsive for Pages */
+@media (max-width: 900px) {
+  .page-content {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+  
+  #statistics-page .chart-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  #analysis-page .result-metrics {
+    grid-template-columns: 1fr;
+  }
+  
+  #location-page .geo-metrics {
+    grid-template-columns: 1fr;
+  }
+}
